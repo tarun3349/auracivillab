@@ -1,0 +1,22 @@
+/* Photo strip on the home page: two rows of photos drifting left to right */
+.photo-strip{ --h:210px; --gap:14px; padding:10px 0 34px; overflow:hidden; }
+.ps-row{ overflow:hidden; margin-bottom:var(--gap);
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent); mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent); }
+.ps-track{ display:flex; width:max-content; animation:psRight 80s linear infinite; will-change:transform; }
+.ps-row.r2 .ps-track{ animation-duration:105s; }
+@keyframes psRight{ from{ transform:translateX(-50%); } to{ transform:translateX(0); } }
+.ps-item{ flex:none; display:block; height:var(--h); margin-right:var(--gap); border-radius:var(--radius); overflow:hidden; background:#f4e9ea;
+  box-shadow:var(--shadow); border:1px solid var(--line); }
+.ps-item img{ display:block; height:100%; width:auto; max-width:none; transition:transform .5s; }
+@media (hover:hover){
+  .ps-row:hover .ps-track{ animation-play-state:paused; }
+  .ps-item:hover img{ transform:scale(1.06); }
+}
+.ps-item:focus-visible{ outline:3px solid var(--red); outline-offset:-3px; }
+.ps-more{ text-align:center; margin-top:22px; }
+.ps-more .btn i{ margin-right:8px; }
+@media (max-width:700px){ .photo-strip{ --h:140px; --gap:10px; } .ps-track{ animation-duration:60s; } .ps-row.r2 .ps-track{ animation-duration:80s; } }
+@media (prefers-reduced-motion:reduce){
+  .ps-track{ animation:none; transform:none; } .ps-row{ overflow-x:auto; mask-image:none; -webkit-mask-image:none; }
+  .ps-item[aria-hidden="true"]{ display:none; }
+}

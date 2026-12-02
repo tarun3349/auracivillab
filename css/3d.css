@@ -1,0 +1,284 @@
+/* ===== Aura Civillab – 3D, hover & pop-up layer (loads after responsive.css) =====
+   Additive. Remove the <link> to this file and js/3d.js to go back to the previous look. */
+
+:root{ --spring:cubic-bezier(.34,1.56,.64,1); }
+
+/* ---------- 1. 3D tilt cards (class "tilt" is added by js/3d.js on mouse devices only) ---------- */
+.tilt{ position:relative; }
+.tilt.tilt{
+  transform:perspective(1000px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(var(--lift,0px)) scale(var(--sc,1));
+  transition:transform .6s var(--ease), box-shadow .3s, border-color .3s;
+}
+.tilt.tilting{ --lift:-6px; --sc:1.025; will-change:transform; transition:transform .12s linear, box-shadow .3s, border-color .3s; }
+.tilt.tilt:active{ --sc:.985; }
+.cat-card.tilt, .insta.tilt, .about article.tilt, .hero-stage.tilt{ transform-style:preserve-3d; }
+.tilt.tilting{ box-shadow:0 22px 44px rgba(183,28,33,.24); }
+.about article.tilt.tilting{ box-shadow:none; }
+
+/* moving light spot that follows the cursor */
+.tilt:not(img)::after{ content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none; z-index:3; opacity:0;
+  background:radial-gradient(circle at var(--gx,50%) var(--gy,50%), rgba(255,255,255,.42), rgba(255,255,255,0) 55%);
+  transition:opacity .3s; }
+.tilt.tilting:not(img)::after{ opacity:1; }
+.cat-card.tilt::after{ background:radial-gradient(circle at var(--gx,50%) var(--gy,50%), rgba(236,50,55,.13), rgba(236,50,55,0) 60%); }
+
+/* children float in front of the card plane */
+.cat-card.tilt .cat-icon{ translate:0 0 34px; }
+.cat-card.tilt h3{ translate:0 0 20px; }
+.cat-card.tilt .cat-num{ translate:0 0 12px; }
+.cat-card.tilt .cat-link{ translate:0 0 22px; }
+.about article.tilt h3{ translate:0 0 16px; }
+.insta.tilt h3, .insta.tilt .btn{ translate:0 0 24px; }
+.insta.tilt > i{ translate:0 0 36px; }
+
+/* hero photo */
+.hero-stage{ width:fit-content; max-width:100%; margin-inline:auto; position:relative; border-radius:var(--radius); }
+.hero-stage img{ translate:0 0 26px; transition:box-shadow .4s; }
+.hero-stage.tilting{ --lift:0px; --sc:1.02; box-shadow:none; }
+.hero-stage.tilting img{ box-shadow:0 34px 56px rgba(183,28,33,.32); }
+
+/* ---------- 2. Rotating 3D concrete cubes in the hero ---------- */
+.hero-img{ position:relative; }
+.cube-wrap{ position:absolute; z-index:3; pointer-events:none; perspective:700px; animation:cubeBob 5s ease-in-out infinite; }
+.cube-wrap.cw1{ --s:66px; left:-4%; bottom:10%; }
+.cube-wrap.cw2{ --s:44px; right:-2%; top:6%; animation-delay:-2.2s; }
+.cube{ width:var(--s); height:var(--s); position:relative; transform-style:preserve-3d; animation:cubeSpin 14s linear infinite; }
+.cw2 .cube{ animation-duration:10s; animation-direction:reverse; }
+.cube i{ position:absolute; inset:0; display:grid; place-items:center; font:700 calc(var(--s)*.27)/1 var(--font-head); font-style:normal; color:var(--red-dark);
+  background:linear-gradient(135deg,rgba(255,255,255,.95),rgba(255,222,223,.92)); border:1.5px solid rgba(236,50,55,.5);
+  box-shadow:inset 0 0 20px rgba(236,50,55,.18); backface-visibility:visible; }
+.cube i:nth-child(1){ transform:translateZ(calc(var(--s)/2)); }
+.cube i:nth-child(2){ transform:rotateY(180deg) translateZ(calc(var(--s)/2)); }
+.cube i:nth-child(3){ transform:rotateY(90deg) translateZ(calc(var(--s)/2)); }
+.cube i:nth-child(4){ transform:rotateY(-90deg) translateZ(calc(var(--s)/2)); }
+.cube i:nth-child(5){ transform:rotateX(90deg) translateZ(calc(var(--s)/2)); }
+.cube i:nth-child(6){ transform:rotateX(-90deg) translateZ(calc(var(--s)/2)); }
+@keyframes cubeSpin{ from{ transform:rotateX(-22deg) rotateY(0deg); } to{ transform:rotateX(-22deg) rotateY(360deg); } }
+@keyframes cubeBob{ 50%{ transform:translateY(-12px); } }
+@media (max-width:599px){ .cube-wrap{ display:none; } }
+
+/* ---------- 3. 3D scroll reveal (cards swing up from a tilted plane) ---------- */
+.cat-card.reveal.in, .pcard.reveal.in, .about article.reveal.in{ animation-name:reveal3d; animation-duration:.9s; }
+@keyframes reveal3d{ from{ opacity:0; transform:perspective(900px) translateY(50px) rotateX(-22deg) scale(.94); } }
+.cat-grid, .grid, .about-grid{ perspective:1400px; }
+
+/* ---------- 4. Hover effects ---------- */
+/* product photo: bigger lift, soft shadow, gloss sweep, "Quick view" pop-up */
+.pimg{ position:relative; }
+.pimg img{ transition:transform .5s var(--ease), filter .4s; }
+@media (hover:hover){
+  .pcard:hover .pimg img{ transform:scale(1.1) translateY(-4px); filter:drop-shadow(0 14px 14px rgba(120,20,24,.22)); }
+}
+.pimg::before{ content:""; position:absolute; inset:0; z-index:1; pointer-events:none;
+  background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.75) 50%,transparent 65%); transform:translateX(-130%); }
+.pimg::after{ content:"Quick view"; position:absolute; z-index:2; left:50%; bottom:12px; padding:7px 18px; border-radius:999px; white-space:nowrap;
+  background:var(--red); color:#fff; font:600 .8rem/1.2 var(--font-body); letter-spacing:.02em; box-shadow:0 8px 18px rgba(236,50,55,.4);
+  opacity:0; transform:translate(-50%,18px) scale(.7); transition:opacity .25s, transform .4s var(--spring); pointer-events:none; }
+@media (hover:hover){
+  .pcard:hover .pimg::before{ transform:translateX(130%); transition:transform .8s ease; }
+  .pcard:hover .pimg::after{ opacity:1; transform:translate(-50%,0) scale(1); }
+}
+.pimg:focus-visible::after{ opacity:1; transform:translate(-50%,0) scale(1); }
+
+/* "about" icons spin in 3D */
+.about h3 i{ display:inline-block; transition:transform .8s var(--ease); }
+@media (hover:hover){ .about article:hover h3 i{ transform:rotateY(360deg); } }
+
+/* hero checkmarks, branch pins, contact icons */
+.hero-points li{ transition:transform .25s var(--ease), color .2s; }
+.hero-points i{ display:inline-block; transition:transform .3s var(--spring); }
+@media (hover:hover){
+  .hero-points li:hover{ transform:translateX(4px); color:var(--ink); }
+  .hero-points li:hover i{ transform:scale(1.35) rotate(-12deg); }
+  .branch:hover > h3 i{ animation:pinDrop .6s var(--spring); }
+  .contact-list li:hover > i{ animation:pinDrop .6s var(--spring); }
+  .map:hover iframe{ transform:perspective(900px) rotateX(2deg) translateY(-4px); box-shadow:0 18px 38px rgba(183,28,33,.22); }
+}
+.map iframe{ transition:transform .5s var(--ease), box-shadow .4s; }
+@keyframes pinDrop{ 0%{ transform:translateY(-8px) scale(1.2); } 60%{ transform:translateY(2px); } 100%{ transform:none; } }
+.branch h3 i{ display:inline-block; }
+
+/* category list arrows / chips */
+@media (hover:hover){
+  .chip.active:hover{ box-shadow:0 8px 18px rgba(236,50,55,.3); }
+  .crumbs a{ transition:color .2s, transform .2s; }
+  .crumbs a:hover{ color:var(--red); transform:translateY(-1px); }
+}
+
+/* footer links: underline draws in */
+.footer ul a, .footer p a{ background:linear-gradient(var(--red),var(--red)) 0 100%/0 2px no-repeat; transition:background-size .35s var(--ease), color .2s; }
+@media (hover:hover){ .footer ul a:hover, .footer p a:hover{ background-size:100% 2px; } }
+
+/* inputs */
+.search input{ transition:box-shadow .25s, border-color .25s, transform .25s var(--ease); }
+.search input:focus{ transform:scale(1.015); }
+.search i{ transition:color .2s, transform .3s var(--spring); }
+.search:focus-within i{ color:var(--red); transform:translateY(-50%) scale(1.2); }
+
+/* buttons: shine sweep + magnetic pull (--mx/--my set by js/3d.js) */
+.btn{ translate:var(--mx,0px) var(--my,0px);
+  transition:transform .2s var(--ease), box-shadow .25s, background .2s, color .2s, translate .25s var(--ease); }
+.btn-primary::before{ content:""; position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.4) 50%,transparent 70%); transform:translateX(-120%); }
+@media (hover:hover){ .btn-primary:hover::before{ transform:translateX(120%); transition:transform .7s ease; } }
+
+/* ---------- 5. Modal: 3D flip-in on tablets & desktop (phones keep the bottom sheet) ---------- */
+@media (min-width:600px){
+  .modal{ perspective:1400px; }
+  .modal:not([hidden]) .modal-box{ animation:popIn3d .6s var(--spring); transform-origin:50% 100%; }
+  .modal.closing .modal-box{ animation:popOut3d .24s ease forwards!important; }
+}
+@keyframes popIn3d{ from{ opacity:0; transform:translateY(60px) rotateX(-32deg) scale(.88); } }
+@keyframes popOut3d{ to{ opacity:0; transform:translateY(30px) rotateX(18deg) scale(.92); } }
+#m-img.tilt{ transform-style:preserve-3d; }
+
+/* ---------- 6. Toast pop-ups ---------- */
+.toast-wrap{ position:fixed; left:50%; bottom:max(84px,calc(env(safe-area-inset-bottom) + 70px)); transform:translateX(-50%); z-index:300;
+  display:grid; gap:8px; justify-items:center; width:max-content; max-width:calc(100vw - 32px); pointer-events:none; }
+.toast{ display:flex; align-items:center; gap:10px; background:var(--ink); color:#fff; padding:12px 20px; border-radius:999px; font-size:.9rem; font-weight:500;
+  box-shadow:0 14px 34px rgba(31,20,22,.35); animation:toastIn .5s var(--spring); }
+.toast i{ color:#ff8a8e; }
+.toast.out{ animation:toastOut .3s ease forwards; }
+@keyframes toastIn{ from{ opacity:0; transform:perspective(500px) translateY(30px) rotateX(-50deg) scale(.8); } }
+@keyframes toastOut{ to{ opacity:0; transform:translateY(14px) scale(.9); } }
+
+/* ---------- 7. Help bubble pop-up ---------- */
+.help-pop{ position:fixed; z-index:55; left:max(16px,env(safe-area-inset-left)); bottom:var(--lift-b);
+  width:min(300px,calc(100vw - 96px)); background:#fff; border:1px solid var(--line); border-radius:18px; padding:16px 16px 14px;
+  box-shadow:0 18px 44px rgba(183,28,33,.25); transform-origin:0 100%; animation:bubbleIn .7s var(--spring); }
+.help-pop[hidden]{ display:none; }
+.help-pop.out{ animation:bubbleOut .28s ease forwards; }
+.help-pop::after{ content:""; position:absolute; left:26px; bottom:-8px; width:16px; height:16px; background:#fff; border-right:1px solid var(--line); border-bottom:1px solid var(--line); transform:rotate(45deg); }
+.help-pop .hp-top{ display:flex; gap:12px; align-items:flex-start; }
+.help-pop .hp-ico{ flex:none; width:40px; height:40px; border-radius:50%; display:grid; place-items:center; background:var(--red); color:#fff; animation:pulse 2.4s ease-in-out infinite; }
+.help-pop strong{ display:block; font:600 .95rem var(--font-head); margin-bottom:2px; }
+.help-pop p{ font-size:.85rem; color:var(--muted); line-height:1.45; }
+.help-pop .btn{ margin-top:12px; padding:9px 18px; font-size:.85rem; }
+.help-pop .hp-x{ position:absolute; top:6px; right:8px; width:30px; height:30px; border:0; background:none; border-radius:50%; font-size:1.3rem; line-height:1; color:var(--muted); cursor:pointer; }
+@media (hover:hover){ .help-pop .hp-x:hover{ background:var(--bg); color:var(--red); } }
+@keyframes bubbleIn{ from{ opacity:0; transform:perspective(600px) translateY(40px) rotateX(-45deg) scale(.6); } }
+@keyframes bubbleOut{ to{ opacity:0; transform:translateY(20px) scale(.85); } }
+@media (max-width:420px){ .help-pop p{ display:none; } }
+
+/* ---------- Reduced motion & print ---------- */
+@media (prefers-reduced-motion:reduce){
+  .tilt.tilt{ transform:none!important; }
+  .cat-card.tilt *, .insta.tilt *, .hero-stage img{ translate:none!important; }
+  .cube-wrap{ display:none; }
+  .btn{ translate:none!important; }
+}
+@media print{ .cube-wrap, .toast-wrap, .help-pop{ display:none!important; } }
+
+/* ---------- 8. Floating WhatsApp bubble ---------- */
+:root{ --lift-b:calc(max(16px,env(safe-area-inset-bottom)) + 34px); }
+.wa-float{ position:fixed; z-index:58; right:max(16px,env(safe-area-inset-right)); bottom:var(--lift-b);
+  display:flex; align-items:center; flex-direction:row-reverse; gap:12px; color:#fff; text-decoration:none; }
+.wa-btn{ position:relative; flex:none; width:58px; height:58px; border-radius:50%; display:grid; place-items:center;
+  background:linear-gradient(145deg,#2fe27a,#12a84f); box-shadow:0 10px 26px rgba(18,168,79,.5);
+  animation:waIn .8s var(--spring) .6s backwards; transition:transform .3s var(--spring), box-shadow .3s; }
+.wa-btn svg{ width:32px; height:32px; fill:#fff; transition:transform .4s var(--spring); }
+.wa-btn::before, .wa-btn::after{ content:""; position:absolute; inset:0; border-radius:50%; border:2px solid #25d366; opacity:0; animation:waRing 2.6s ease-out infinite; }
+.wa-btn::after{ animation-delay:1.3s; }
+.wa-tip{ background:#fff; color:var(--ink); padding:9px 16px; border-radius:14px; font:600 .88rem var(--font-body); white-space:nowrap;
+  box-shadow:0 10px 26px rgba(31,20,22,.2); border:1px solid var(--line); opacity:0; transform:translateX(14px) scale(.85); transform-origin:100% 50%;
+  transition:opacity .25s, transform .4s var(--spring); pointer-events:none; }
+.wa-float.show-tip .wa-tip, .wa-float:focus-visible .wa-tip{ opacity:1; transform:none; }
+@media (hover:hover){
+  .wa-float:hover .wa-tip{ opacity:1; transform:none; }
+  .wa-float:hover .wa-btn{ transform:scale(1.1) rotate(-6deg); box-shadow:0 14px 34px rgba(18,168,79,.6); }
+  .wa-float:hover .wa-btn svg{ transform:scale(1.1) rotate(8deg); }
+}
+.wa-float:active .wa-btn{ transform:scale(.92); }
+.wa-float:focus-visible{ outline:3px solid #25d366; outline-offset:4px; border-radius:999px; }
+@keyframes waIn{ from{ opacity:0; transform:scale(.2) rotate(-90deg); } }
+@keyframes waRing{ 0%{ opacity:.7; transform:scale(1); } 100%{ opacity:0; transform:scale(1.7); } }
+/* back-to-top sits above the WhatsApp bubble; help pop-up stays on the left */
+.to-top{ bottom:calc(var(--lift-b) + 70px); }
+.toast-wrap{ bottom:max(24px,calc(env(safe-area-inset-bottom) + 16px)); }
+@media (max-width:420px){ .wa-tip{ display:none; } .wa-btn{ width:54px; height:54px; } .to-top{ bottom:calc(var(--lift-b) + 66px); } }
+@media print{ .wa-float{ display:none!important; } }
+
+/* ---------- 9. Menu sits next to the logo on the left (desktop) ---------- */
+@media (min-width:900px){
+  .nav-links{ margin-left:44px; }
+  .icon-btn{ margin-left:auto; }
+}
+
+/* ---------- 10. Phones & tablets: cubes stay visible, touch "spotlight" shows the hover look ---------- */
+@media (max-width:599px){
+  .cube-wrap{ display:block; }
+  .cube-wrap.cw1{ --s:60px; left:-3%; bottom:6%; }
+  .cube-wrap.cw2{ --s:50px; right:-2%; top:3%; }
+}
+.tilt.is-active{ --lift:-4px; }
+@media (hover:none){
+  .cat-card.is-active{ border-color:#e9b3b5; box-shadow:0 14px 32px rgba(183,28,33,.18); }
+  .cat-card.is-active:not(.tilt){ transform:translateY(-4px); }
+  .cat-card.is-active .cat-icon{ transform:rotate(-8deg) scale(1.12); background:var(--red); color:#fff; }
+  .cat-card.is-active .cat-link i{ transform:translateX(4px); }
+  .cat-card.is-active .cat-num{ transform:translateX(-6px) scale(1.1); }
+
+  .pcard.is-active{ box-shadow:0 12px 28px rgba(183,28,33,.18); }
+  .pcard.is-active::before{ transform:scaleX(1); }
+  .pcard.is-active .pimg img{ transform:scale(1.08) translateY(-3px); filter:drop-shadow(0 12px 12px rgba(120,20,24,.22)); }
+  .pcard.is-active .pimg::before{ transform:translateX(130%); transition:transform .9s ease; }
+  .pcard.is-active .pimg::after{ opacity:1; transform:translate(-50%,0) scale(1); }
+
+  .branch.is-active{ transform:translateX(6px); box-shadow:var(--shadow); border-color:#e9b3b5; }
+  .branch.is-active > h3 i{ animation:pinDrop .6s var(--spring); }
+  .contact-list li.is-active{ transform:translateX(5px); }
+  .contact-list li.is-active > i{ animation:pinDrop .6s var(--spring); }
+  .hero-points li{ transform:none; }
+  .btn:active{ transform:scale(.96); }
+}
+
+/* ---------- 11. WhatsApp group icon in the header, footer link, Coimbatore details ---------- */
+.icon-btn.icon-wa{ margin-left:auto; background:#25d366; }
+.icon-wa + .icon-btn{ margin-left:10px; }
+.icon-wa svg{ width:22px; height:22px; fill:#fff; }
+@media (hover:hover){ .icon-btn.icon-wa:hover{ background:#12a84f; box-shadow:0 6px 16px rgba(37,211,102,.5); } }
+.foot-wa{ display:inline-flex; align-items:center; gap:6px; }
+.foot-wa svg{ width:16px; height:16px; fill:currentColor; }
+.branch-details{ list-style:none; display:grid; gap:7px; margin-top:12px; padding-top:12px; border-top:1px dashed var(--line); font-size:.92rem; }
+.branch-details i{ width:18px; margin-right:6px; color:var(--red); text-align:center; }
+.branch-details a{ color:var(--ink); font-weight:500; }
+@media (hover:hover){ .branch-details a:hover{ color:var(--red); } }
+
+/* ---------- 12. WhatsApp group button: icon + "Join our group" label ---------- */
+.icon-btn.icon-wa{ width:auto; height:40px; padding:0 16px 0 13px; gap:8px; display:inline-flex; align-items:center; justify-content:center;
+  border-radius:999px; font:600 .85rem/1 var(--font-body); color:#fff; white-space:nowrap; flex:none; }
+.icon-wa svg{ flex:none; }
+@media (max-width:899px){ .icon-btn.icon-wa{ height:44px; } }
+@media (max-width:420px){ .icon-btn.icon-wa{ padding:0 12px 0 10px; gap:6px; font-size:.78rem; } .icon-wa + .icon-btn{ margin-left:8px; } }
+@media (max-width:340px){ .icon-btn.icon-wa{ padding:0 10px 0 8px; font-size:.72rem; } .icon-wa svg{ width:18px; height:18px; } }
+@media (max-width:340px){ .site-header .logo, .logo{ flex:none; } .logo img{ width:auto; height:34px; } .icon-btn.icon-wa{ padding:0 8px 0 7px; gap:5px; font-size:.68rem; } .menu-toggle{ width:34px; } }
+
+/* ---------- 12. Product cards on phones & tablets: calm, simple motion ----------
+   The 3D swing-in, finger-press tilt and the "spotlight" (zoom + shine + Quick view pop)
+   felt jumpy while scrolling, so cards just fade up gently. Desktop is unchanged. */
+@media (max-width:767px), (hover:none){
+  .grid{ perspective:none; }
+  .pcard.reveal.in{ animation:pcardFade .5s ease-out backwards; animation-delay:0s; }
+  @keyframes pcardFade{ from{ opacity:0; transform:translateY(18px); } }
+  /* no tilt / glare when pressing */
+  .pcard.tilt, .pcard.tilt.tilt, .pcard.tilting{ transform:none !important; will-change:auto; box-shadow:var(--shadow); }
+  .pcard.tilt::after{ display:none; }
+  /* no spotlight animation while scrolling */
+  .pcard.is-active{ box-shadow:var(--shadow); }
+  .pcard.is-active::before{ transform:scaleX(0); }
+  .pcard.is-active .pimg img{ transform:none; filter:none; }
+  .pcard.is-active .pimg::before{ transform:translateX(-130%); }
+  .pcard.is-active .pimg::after{ opacity:0; transform:translate(-50%,18px) scale(.7); }
+  .pcard:active{ transform:scale(.985); }
+}
+@media (prefers-reduced-motion:reduce){ .pcard.reveal.in{ animation:none; } }
+
+/* ---------- 13. Header labels: "JOIN OUR QA/QC GROUP" + "Visit our Instagram" ---------- */
+.icon-btn.icon-ig{ width:auto; height:40px; padding:0 16px 0 14px; gap:8px; display:inline-flex; align-items:center; justify-content:center;
+  border-radius:999px; font:600 .85rem/1 var(--font-body); white-space:nowrap; flex:none; }
+.icon-btn.icon-ig i{ font-size:1.1rem; }
+.icon-btn.icon-wa{ font-size:.8rem; letter-spacing:.02em; }
+@media (max-width:1100px){ .icon-btn.icon-ig span{ display:none; } .icon-btn.icon-ig{ width:40px; padding:0; } }
+@media (max-width:899px){ .icon-btn.icon-ig{ height:44px; } .icon-btn.icon-ig{ width:44px; } }
+@media (max-width:480px){ .icon-btn.icon-wa{ font-size:.66rem; letter-spacing:0; padding:0 10px 0 9px; gap:5px; } .icon-wa svg{ width:18px; height:18px; } }
+@media (max-width:360px){ .icon-btn.icon-wa{ font-size:.58rem; padding:0 7px 0 6px; } }

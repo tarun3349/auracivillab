@@ -1,0 +1,16 @@
+# https://www.auracivillab.com/robots.txt
+User-agent: *
+Allow: /
+
+# Public HTML pages and assets
+Allow: /index.html
+Allow: /gallery.html
+Allow: /aggregates.html
+Allow: /soil-testing.html
+Allow: /cement-concrete.html
+Allow: /bitumen-asphalt.html
+Allow: /assets/
+Allow: /css/
+Allow: /js/
+
+Sitemap: https://www.auracivillab.com/sitemap.xml

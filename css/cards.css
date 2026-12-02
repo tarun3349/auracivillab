@@ -1,0 +1,238 @@
+/* ===== Aura Civillab – photo cards (Gallery page + Home photo strip ONLY) =====
+   Additive file. Delete the <link> to css/cards.css and <script src="js/cards.js">
+   to go back to the plain photo tiles. Nothing else on the site uses these classes. */
+
+:root{ --card-ease:cubic-bezier(.22,.8,.3,1); }
+
+/* =========================================================
+   1. SHARED CARD BEHAVIOUR (tilt + glare + lift)
+   ========================================================= */
+.g-item, .ps-item{
+  --rx:0deg; --ry:0deg; --lift:0px; --sc:1; --gx:50%; --gy:50%;
+  position:relative; background:#fff; border:1px solid var(--line); border-radius:16px; overflow:hidden;
+  box-shadow:0 4px 14px rgba(183,28,33,.08);
+  transform:perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(var(--lift)) scale(var(--sc));
+  transition:transform .45s var(--card-ease), box-shadow .35s, border-color .35s;
+  -webkit-tap-highlight-color:transparent;
+}
+/* red bar that draws across the top on hover */
+.g-item::before, .ps-item::before{
+  content:""; position:absolute; left:0; top:0; width:100%; height:4px; z-index:4; pointer-events:none;
+  background:linear-gradient(90deg,var(--red),#ff7a7e); transform:scaleX(0); transform-origin:left; transition:transform .45s var(--card-ease);
+}
+/* glare that follows the pointer */
+.g-item::after, .ps-item::after{
+  content:""; position:absolute; inset:0; z-index:3; pointer-events:none; opacity:0; border-radius:inherit; transition:opacity .3s;
+  background:radial-gradient(circle at var(--gx) var(--gy), rgba(255,255,255,.38), rgba(255,255,255,0) 55%);
+}
+.is-tilting{ transition:transform .12s linear, box-shadow .35s, border-color .35s !important; will-change:transform; }
+.is-tilting::after{ opacity:1; }
+
+/* =========================================================
+   2. GALLERY PAGE CARDS  (.g-item)
+   ========================================================= */
+.g-item{ display:flex; flex-direction:column; }
+.g-media{ position:relative; display:block; overflow:hidden; background:#f4e9ea; }
+.g-media img{ transition:transform .7s var(--card-ease), filter .4s; }
+/* diagonal shine sweep */
+.g-media::after{
+  content:""; position:absolute; top:0; left:-80%; width:50%; height:100%; pointer-events:none; z-index:2;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent); transform:skewX(-18deg);
+}
+/* number chip */
+.g-num{
+  position:absolute; top:10px; left:10px; z-index:3; min-width:34px; padding:4px 9px; text-align:center;
+  font:600 .72rem/1 var(--font-head); letter-spacing:.05em; color:var(--red-dark);
+  background:rgba(255,255,255,.92); border-radius:999px; box-shadow:0 2px 8px rgba(0,0,0,.12);
+  transition:background .3s, color .3s, transform .35s var(--card-ease);
+}
+/* zoom bubble pops in the middle */
+.g-zoom{
+  position:absolute; left:50%; top:50%; z-index:3; width:52px; height:52px; margin:-26px 0 0 -26px; display:grid; place-items:center;
+  color:#fff; font-size:1.1rem; border-radius:50%; background:var(--red); box-shadow:0 8px 22px rgba(236,50,55,.5);
+  opacity:0; transform:scale(.3) rotate(-90deg); transition:opacity .3s, transform .5s var(--card-ease);
+}
+/* caption becomes a card footer (replaces the old dark overlay) */
+.g-cap{
+  position:static; display:flex; align-items:center; justify-content:space-between; gap:10px;
+  padding:12px 14px; color:var(--ink); font:600 .85rem/1.35 var(--font-body);
+  background:#fff; opacity:1; transform:none; transition:background .35s, color .35s;
+}
+.g-cap-t{ flex:1; min-width:0; }
+.g-cap-go{
+  flex:none; width:28px; height:28px; display:grid; place-items:center; font-size:.72rem; color:var(--red);
+  background:#fdeaea; border-radius:50%; transition:transform .4s var(--card-ease), background .3s, color .3s;
+}
+
+@media (hover:hover){
+  .g-item:hover, .g-item:focus-visible{
+    --lift:-8px; --sc:1.015; border-color:#f4b6b8; box-shadow:0 22px 44px rgba(183,28,33,.24);
+  }
+  .g-item:hover::before, .g-item:focus-visible::before{ transform:scaleX(1); }
+  .g-item:hover .g-media img{ transform:scale(1.09); }
+  .g-item:hover .g-media::after{ left:130%; transition:left .8s var(--card-ease); }
+  .g-item:hover .g-zoom{ opacity:1; transform:none; }
+  .g-item:hover .g-num{ background:var(--red); color:#fff; transform:translateY(-2px) scale(1.08); }
+  .g-item:hover .g-cap{ background:var(--red); color:#fff; }
+  .g-item:hover .g-cap-go{ background:#fff; color:var(--red); transform:translateX(4px) rotate(-45deg); }
+  /* spotlight: the other cards fade back while you look at one */
+  .g-masonry:hover .g-item:not(:hover){ opacity:.72; filter:saturate(.8); }
+  .g-masonry .g-item{ transition:transform .45s var(--card-ease), box-shadow .35s, border-color .35s, opacity .35s, filter .35s; }
+}
+.g-item:active{ --sc:.975; transition-duration:.1s; }
+
+/* staggered entrance (class added by cards.js) */
+.fx-on .g-item:not(.fx-in){ opacity:0; }
+.g-item.fx-in{ animation:cardIn .7s var(--card-ease) var(--d,0s) backwards; }
+@keyframes cardIn{ from{ opacity:0; translate:0 40px; scale:.92; } }
+
+/* =========================================================
+   3. HOME PHOTO STRIP CARDS  (.ps-item)
+   ========================================================= */
+/* breathing room so a lifted card + its shadow are not clipped by the row */
+.photo-strip{ --h:172px; --gap:16px; padding:10px 0 34px; }
+.ps-row{ padding:16px 0 22px; margin-bottom:0; }
+.ps-item{ display:flex; flex-direction:column; min-width:150px; margin-right:var(--gap); height:auto; }
+.ps-media{ position:relative; display:block; height:var(--h); overflow:hidden; background:#f4e9ea; }
+.ps-media img{ height:100%; width:auto; min-width:100%; object-fit:cover; transition:transform .7s var(--card-ease); }
+.ps-shine{
+  position:absolute; top:0; left:-80%; width:50%; height:100%; pointer-events:none; z-index:2;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent); transform:skewX(-18deg);
+}
+.ps-cap{
+  display:flex; align-items:center; justify-content:space-between; gap:8px; height:50px; padding:0 12px;
+  color:var(--ink); font:600 .74rem/1.25 var(--font-body); background:#fff; transition:background .35s, color .35s;
+}
+.ps-cap-t{ flex:1; min-width:0; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.ps-cap-go{
+  flex:none; width:24px; height:24px; display:grid; place-items:center; font-size:.62rem; color:var(--red);
+  background:#fdeaea; border-radius:50%; transition:transform .4s var(--card-ease), background .3s, color .3s;
+}
+
+@media (hover:hover){
+  .ps-item:hover, .ps-item:focus-visible{
+    --lift:-10px; --sc:1.04; border-color:#f4b6b8; box-shadow:0 24px 46px rgba(183,28,33,.28); z-index:5;
+  }
+  .ps-item:hover::before, .ps-item:focus-visible::before{ transform:scaleX(1); }
+  .ps-item:hover .ps-media img{ transform:scale(1.1); }
+  .ps-item:hover .ps-shine{ left:130%; transition:left .8s var(--card-ease); }
+  .ps-item:hover .ps-cap{ background:var(--red); color:#fff; }
+  .ps-item:hover .ps-cap-go{ background:#fff; color:var(--red); transform:translateX(3px) rotate(-45deg); }
+  /* focus effect: the rest of the row dims while one card is hovered */
+  .ps-track .ps-item{ transition:transform .45s var(--card-ease), box-shadow .35s, border-color .35s, opacity .35s, filter .35s; }
+  .ps-row:hover .ps-item:not(:hover){ opacity:.65; filter:saturate(.75); }
+}
+.ps-item:active{ --sc:.97; transition-duration:.1s; }
+
+/* strip fades + rises in once when scrolled into view */
+.fx-on .photo-strip:not(.fx-in) .ps-row{ opacity:0; }
+.photo-strip.fx-in .ps-row{ animation:stripIn .9s var(--card-ease) backwards; }
+.photo-strip.fx-in .ps-row.r2{ animation-delay:.15s; }
+@keyframes stripIn{ from{ opacity:0; translate:0 36px; } }
+
+/* =========================================================
+   4. PHONES / TOUCH
+   ========================================================= */
+@media (max-width:700px){
+  .photo-strip{ --h:104px; --gap:12px; }
+  .ps-item{ min-width:100px; }
+  .ps-cap{ height:36px; font-size:.62rem; padding:0 8px; }
+  .ps-cap-go{ display:none; }
+  .g-cap{ padding:10px 10px; font-size:.78rem; }
+  .g-cap-go{ display:none; }
+  .g-num{ top:8px; left:8px; padding:3px 7px; font-size:.66rem; }
+  .g-zoom{ display:none; }
+}
+@media (hover:none){
+  .g-item, .ps-item{ transform:none; }
+  .g-item:active, .ps-item:active{ transform:scale(.97); }
+  .g-item::after, .ps-item::after{ display:none; }
+}
+
+/* =========================================================
+   5. REDUCED MOTION
+   ========================================================= */
+@media (prefers-reduced-motion:reduce){
+  .g-item, .ps-item{ transform:none !important; transition:none; }
+  .g-item.fx-in, .photo-strip.fx-in .ps-row{ animation:none; }
+  .fx-on .g-item:not(.fx-in), .fx-on .photo-strip:not(.fx-in) .ps-row{ opacity:1; }
+  .g-media img, .ps-media img{ transition:none; }
+  .g-media::after, .ps-shine{ display:none; }
+}
+
+/* =========================================================
+   6. HOME PHOTO ARCH – cards travel along a half-circle (js/arc.js)
+   One section instead of two rows.
+   ========================================================= */
+.photo-strip{ position:relative; overflow:hidden; padding:6px 0 28px; }
+
+/* before / without JS: a simple scrollable row */
+.ps-arc{ display:flex; gap:16px; overflow-x:auto; padding:22px 16px 30px; scroll-snap-type:x proximity; }
+.arc-card{ flex:none; scroll-snap-align:start; }
+
+/* live arch */
+.ps-arc.is-live{ display:block; position:relative; overflow:visible; padding:0; }
+.ps-arc.is-live .arc-card{
+  position:absolute; left:0; top:0; width:max-content; opacity:0; visibility:hidden;
+  transform-origin:50% 50%; will-change:transform,opacity;
+}
+.ps-arc.is-live .arc-card.on{ visibility:visible; }
+.ps-arc.is-live .arc-card:hover, .ps-arc.is-live .arc-card:focus-within{ z-index:20; }
+.arc-card .ps-item{ margin:0; }
+
+/* dashed half-circle track behind the cards */
+.arc-guide{ position:absolute; left:0; top:0; z-index:0; color:#f0b9bb; pointer-events:none; overflow:visible; }
+
+/* dim the other cards while one is hovered */
+@media (hover:hover){
+  /* other cards are washed out with a filter, never made see-through, so the glow stays behind the card */
+  .ps-arc.is-live:hover .arc-card:not(:hover):not(.glow) .ps-item{ filter:saturate(.7) brightness(1.05); }
+  .ps-arc .ps-item{ transition:transform .45s var(--card-ease), box-shadow .35s, border-color .35s, opacity .35s, filter .35s; }
+}
+
+/* soft fade at the left and right edges of the row */
+.ps-arc.is-live{ -webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent); mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent); }
+.ps-more{ margin-top:4px; }
+
+/* fade the whole arch in once when scrolled into view */
+.fx-on .photo-strip:not(.fx-in) .ps-arc{ opacity:0; }
+.photo-strip.fx-in .ps-arc{ animation:stripIn .9s var(--card-ease) backwards; }
+
+@media (prefers-reduced-motion:reduce){
+  .photo-strip.fx-in .ps-arc{ animation:none; }
+  .fx-on .photo-strip:not(.fx-in) .ps-arc{ opacity:1; }
+}
+
+/* =========================================================
+   7. RED GLOW THAT ORBITS THE CENTRE CARD (home photo row)
+   Strength comes from --g (set by js/arc.js: 1 in the middle, 0 at the edges); hover forces it on.
+   ========================================================= */
+@property --ang{ syntax:"<angle>"; inherits:false; initial-value:0deg; }
+
+.ps-arc.is-live .arc-card::before,
+.ps-arc.is-live .arc-card::after{
+  content:""; position:absolute; z-index:-1; pointer-events:none; opacity:0;
+  background:conic-gradient(from var(--ang),
+    rgba(236,50,55,.28) 0%, #ec3237 14%, #ff8f93 22%, #ec3237 30%, rgba(236,50,55,.28) 46%,
+    rgba(236,50,55,.28) 62%, #ec3237 78%, rgba(236,50,55,.28) 94%, rgba(236,50,55,.28) 100%);
+}
+/* sharp thin ring right at the card edge */
+.ps-arc.is-live .arc-card::after{ inset:-3px; border-radius:19px; opacity:calc(var(--g,0) * 1); }
+/* soft blurred halo around it */
+.ps-arc.is-live .arc-card::before{ inset:-10px; border-radius:26px; filter:blur(16px); opacity:calc(var(--g,0) * .95); }
+
+.ps-arc.is-live .arc-card.glow::before,
+.ps-arc.is-live .arc-card.glow::after,
+.ps-arc.is-live .arc-card:hover::before,
+.ps-arc.is-live .arc-card:hover::after{ animation:glowSpin 3.2s linear infinite; }
+.ps-arc.is-live .arc-card:hover::before{ opacity:.95; }
+.ps-arc.is-live .arc-card:hover::after{ opacity:1; }
+@keyframes glowSpin{ to{ --ang:360deg; } }
+
+@media (prefers-reduced-motion:reduce){
+  .ps-arc.is-live .arc-card.glow::before, .ps-arc.is-live .arc-card.glow::after,
+  .ps-arc.is-live .arc-card:hover::before, .ps-arc.is-live .arc-card:hover::after{ animation:none; }
+}
+
+/* the card face is always solid: the red glow only ever shows around it, never through it */
+.ps-arc.is-live .arc-card .ps-item{ opacity:1 !important; background:#fff; }
