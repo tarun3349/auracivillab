@@ -136,7 +136,10 @@ h1,h2,h3,h4{font-family:var(--font-head);line-height:1.25}
 .footer-logo{height:56px;width:auto;margin-bottom:10px}
 .footer h4{color:var(--red);margin-bottom:10px}.footer ul{list-style:none;display:grid;gap:6px}
 .footer a{color:var(--ink)}@media (hover:hover){.footer a:hover{color:var(--red)}}
-.copy{text-align:center;background:var(--red);color:#fff;margin-top:30px;padding:16px;font-size:.85rem}
+.copy{text-align:center;background:var(--red);color:#fff;margin-top:30px;padding:16px;font-size:.85rem;line-height:1.55}
+.copy a{color:#fff;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(255,255,255,.55)}
+@media (hover:hover){.copy a:hover{text-decoration-color:#fff}}
+.copy-dev{display:block;margin-top:.35rem;font-size:.82rem;opacity:.95}
 
 /* Modal */
 .modal{position:fixed;inset:0;background:rgba(60,8,10,.6);z-index:100;display:grid;place-items:center;padding:16px}
